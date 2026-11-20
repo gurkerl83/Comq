@@ -56,7 +56,7 @@
   background: var(--color-background);
 }
 
-/* The frame of a TabBar: the list's filter and the preview's tabs. */
+/* The frame of the filter's TabBar. */
 .bar {
   padding: 0 0.5rem;
   border-bottom: var(--border-width) solid var(--color-border);
@@ -123,8 +123,18 @@
   padding: 1.25rem;
 }
 
-.tabs {
+/* The preview's tab row: it draws the lines and the fill around the tabs. */
+.tabRow {
+  display: flex;
   border-top: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-background);
+}
+
+/* The tabs fill the row; when they don't fit, they scroll. */
+.tabs {
+  flex: 1;
+  padding: 0 0.5rem;
 }
 
 .panel {

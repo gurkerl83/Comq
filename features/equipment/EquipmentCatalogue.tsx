@@ -186,19 +186,21 @@ export function EquipmentCatalogue({
             </MachineOverview>
           </div>
 
-          <TabBar className={`${styles.bar} ${styles.tabs}`} current={tab}>
-            {tabs.map(id => (
-              <Button
-                key={id}
-                variant='tab'
-                type='button'
-                data-current={id === tab}
-                onClick={() => selectTab(id)}
-              >
-                {tabLabels[id]}
-              </Button>
-            ))}
-          </TabBar>
+          <div className={styles.tabRow}>
+            <TabBar className={styles.tabs} current={tab}>
+              {tabs.map(id => (
+                <Button
+                  key={id}
+                  variant='tab'
+                  type='button'
+                  data-current={id === tab}
+                  onClick={() => selectTab(id)}
+                >
+                  {tabLabels[id]}
+                </Button>
+              ))}
+            </TabBar>
+          </div>
 
           <div className={styles.panel}>
             {tab === 'specifications' && (
