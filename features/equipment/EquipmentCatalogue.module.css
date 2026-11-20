@@ -29,8 +29,8 @@
 }
 
 /* The preview and the list are size containers: what is inside them goes by
-   their width, not by the window's (the @container rules here and in
-   MachineBrowseCard.module.css). */
+   their width, not by the window's (the @container rules here, in
+   MachinePage.module.css and in MachineBrowseCard.module.css). */
 .preview,
 .list {
   container-type: inline-size;
@@ -104,18 +104,10 @@
   font-weight: 700;
 }
 
-/* The gallery beside the machine's name, figures and actions. */
+/* The room around the machine's overview; MachineOverview lays out the
+   name, the gallery, the figures and the actions inside it. */
 .previewTop {
-  display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
-  align-items: start;
-  gap: 1.5rem;
   padding: 1.25rem;
-}
-
-/* The enquiry button fills the row below the figures. */
-.enquiry {
-  margin-top: 1.25rem;
 }
 
 .tabs {
@@ -139,15 +131,10 @@
   font-size: var(--font-size-small);
 }
 
-/* In a preview narrower than 32rem the gallery stands above the name, and the
-   application above the table. */
+/* In a preview narrower than 32rem the application stands above the table. */
 @container (width < 32rem) {
-  .previewTop,
   .specifications {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .specifications {
     gap: 1rem;
   }
 }

@@ -160,22 +160,27 @@ export function EquipmentCatalogue({
 
         <article className={styles.preview} aria-labelledby='equipment-title'>
           <div className={styles.previewTop}>
-            <MachineMedia equipment={machine} content={content} />
-            <MachineOverview equipment={machine} content={content} heading='h2'>
+            <MachineOverview
+              equipment={machine}
+              content={content}
+              heading='h2'
+              media={<MachineMedia equipment={machine} content={content} />}
+              actions={
+                <Button
+                  variant='primary'
+                  href={{
+                    pathname: createHrefForLocale(locale, '/selector'),
+                    query: { machine: machine.slug }
+                  }}
+                >
+                  {content.select}
+                </Button>
+              }
+            >
               <Specifications
                 items={machine.specifications.slice(0, 3)}
                 fallback={content.unconfirmed}
               />
-              <Button
-                variant='primary'
-                className={styles.enquiry}
-                href={{
-                  pathname: createHrefForLocale(locale, '/selector'),
-                  query: { machine: machine.slug }
-                }}
-              >
-                {content.select}
-              </Button>
             </MachineOverview>
           </div>
 
