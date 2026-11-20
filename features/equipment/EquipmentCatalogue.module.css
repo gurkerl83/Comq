@@ -36,11 +36,24 @@
   container-type: inline-size;
 }
 
-/* The filter bar on top, the list, and the selector hint at the bottom. */
+/* The filter bar on top, the list, and the selector hint at the bottom.
+   overflow: clip keeps the filter inside the rounded corners without making
+   the box a scroll container, so the filter can stick to the window. */
 .listPane {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: clip;
+}
+
+/* The filter stays below the site header, as the progress bar does in the
+   selector (WizardProgress.module.css), for as long as the list is on
+   screen. The fill keeps the layer solid where the tab bar fades out at its
+   ends. */
+.stickyFilter {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 4;
+  background: var(--color-background);
 }
 
 /* The frame of a TabBar: the list's filter and the preview's tabs. */
