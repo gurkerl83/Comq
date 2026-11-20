@@ -24,8 +24,8 @@ type MachineBrowseCardProps = {
 
 /**
  * One machine in the catalogue list: a thumbnail of its first photograph,
- * its name and its first two specifications in their authored order, so
- * machines can be compared in the list.
+ * its name and, on one line, its first two specifications in their authored
+ * order, so machines can be compared in the list.
  *
  * It renders the card twice, and MachineBrowseCard.module.css shows one:
  * 1. Above 640px a SelectableCard. Choosing it shows the machine in the
@@ -63,6 +63,7 @@ export function MachineBrowseCard({
       <Specifications
         items={machine.specifications.slice(0, 2)}
         fallback={translations.notSpecified}
+        layout='inline'
       />
     </>
   );
