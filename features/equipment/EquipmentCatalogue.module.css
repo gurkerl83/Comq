@@ -38,9 +38,9 @@
 }
 
 /* The filter stays below the site header, as the progress bar does in the
-   selector (WizardProgress.module.css): from 900px while the list box is on
-   screen, below 900px through the strip and the preview. The fill keeps the
-   layer solid where the tab bar fades out at its ends. */
+   selector (WizardProgress.module.css), for as long as the list is on
+   screen. The fill keeps the layer solid where the tab bar fades out at its
+   ends. */
 .stickyFilter {
   position: sticky;
   top: var(--site-header-height);
@@ -146,7 +146,8 @@
   font-size: var(--font-size-small);
 }
 
-/* Below 900px the list becomes a sideways strip above the preview. */
+/* Below 900px the list fills the width and the preview is not shown: each
+   card opens the machine's page (MachineBrowseCard.module.css). */
 @media (max-width: 899px) {
   .browser {
     grid-template-columns: minmax(0, 1fr);
@@ -154,61 +155,25 @@
   }
 
   /* The list box has no frame here and makes no box of its own: its
-     filter, strip and hint are items of .browser. The filter then sticks
-     for as long as .browser is on screen, not only beside the short strip. */
+     filter, list and hint are items of .browser. The filter then sticks
+     for as long as .browser, and with it the list, is on screen. */
   .listPane {
     display: contents;
   }
 
-  /* The room .browser's gap gave between the list and the preview. */
   .preview {
-    margin-top: 1rem;
-  }
-
-  /* The strip: compact cards side by side, scrolling sideways.
-     1. It stays in view below the site header and the filter, so another
-        machine can be chosen while its details scroll.
-     2. top adds the filter's height to the header's: one button and the
-        bar's bottom line. */
-  .list {
-    position: sticky;
-    top: calc(
-      var(--site-header-height) + var(--button-height) + var(--border-width)
-    );
-    z-index: 4;
-    display: grid;
-    grid-auto-columns: max-content;
-    grid-auto-flow: column;
-    gap: 0 0.75rem;
-    overflow-x: auto;
-    padding: 0.5rem 0;
-    border-bottom: var(--border-width) solid var(--color-border);
-    background: var(--color-background);
-    scroll-snap-type: x mandatory;
-  }
-
-  .groupLabel {
     display: none;
   }
 
-  .item {
-    scroll-snap-align: start;
+  /* Without the box's frame the cards run from edge to edge. */
+  .list {
+    padding: 0;
   }
 
-  /* Below the preview, so it does not stay in view with the strip. */
+  /* The hint follows the list, without the box's line above it. */
   .hint {
-    order: 1;
     margin-top: 1rem;
     padding: 0;
     border-top: 0;
-  }
-
-  .specifications {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* The enquiry button fills the row. */
-  .enquiry {
-    flex: 1;
   }
 }

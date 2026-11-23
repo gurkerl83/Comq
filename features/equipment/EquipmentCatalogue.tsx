@@ -39,8 +39,8 @@ type CategoryFilter = EquipmentCategoryId | 'all';
  * chosen one.
  *
  * 1. From 900px the list takes a third of the width and the preview two
- *    thirds; below, the list becomes a sideways strip of compact cards
- *    above the preview, which stays in view with the filter.
+ *    thirds. Below 900px the list fills the width and the preview is not
+ *    shown: each card opens the machine's page (MachineBrowseCard).
  * 2. The filter above the list narrows it to one category. Choosing a
  *    category shows its first machine unless the chosen one belongs to it.
  * 3. The chosen machine and tab are in the address, so a link opens the
@@ -139,9 +139,10 @@ export function EquipmentCatalogue({
                 {group.name}
               </li>,
               ...group.machines.map(entry => (
-                <li key={entry.slug} className={styles.item}>
+                <li key={entry.slug}>
                   <MachineBrowseCard
                     machine={entry}
+                    href={createHrefForLocale(locale, `/equipos/${entry.slug}`)}
                     selected={entry.slug === machine.slug}
                     onSelect={() => selectMachine(entry.slug)}
                     translations={translations}
@@ -169,7 +170,6 @@ export function EquipmentCatalogue({
               actions={
                 <Button
                   variant='primary'
-                  className={styles.enquiry}
                   href={{
                     pathname: createHrefForLocale(locale, '/selector'),
                     query: { machine: machine.slug }

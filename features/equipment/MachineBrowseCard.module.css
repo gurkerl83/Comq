@@ -30,25 +30,23 @@
   font-weight: 700;
 }
 
-/* Below 900px the cards form a strip that stays in view above the details
-   (EquipmentCatalogue.module.css), so each card is compact: a small
-   thumbnail beside the name on one line, without the figures. */
+/* MachineBrowseCard.tsx renders the card twice, and these rules show one.
+   From 900px the preview stands beside the list
+   (EquipmentCatalogue.module.css), so the card that shows the machine in it
+   is used and the link to the machine's page is left out. */
+.pageLink {
+  display: none;
+}
+
+/* Below 900px the preview is not shown, so the link takes the other card's
+   place. The card's text is not underlined as a link's text is. */
 @media (max-width: 899px) {
-  .card {
-    grid-template-columns: 2.5rem auto;
-    align-items: center;
-    gap: 0.625rem;
-  }
-
-  .thumbnail {
-    grid-row: auto;
-  }
-
-  .name {
-    white-space: nowrap;
-  }
-
-  .figures {
+  .previewCard {
     display: none;
+  }
+
+  .pageLink {
+    display: block;
+    text-decoration: none;
   }
 }
