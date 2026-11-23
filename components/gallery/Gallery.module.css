@@ -25,22 +25,23 @@
      Today 10px - 1px - 4px = 5px; max() keeps it from going below 0. */
   --tile-radius: max(0px, var(--radius-media) - var(--border-width) - var(--gallery-padding));
 
+  /* The shape: a 4:3 area of two columns and two rows, the same for every
+     number of images, so the figure is as tall with one image as with
+     four. minmax(0, 1fr) lets a row be half the area however tall its
+     photo is. */
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 4 / 3;
   padding: var(--gallery-padding);
 }
 
 /* A tile: a button around one photo or the +N count. Gallery.tsx adds
    .band below, the hover band.
-   1. content-box makes aspect-ratio size the image area, not the whole
-      button (buttons default to border-box), so a 4:3 photo fits exactly.
-   2. justify-self: stretch fills the column. Otherwise a button with an
-      aspect ratio can shrink to its content, the +N tile to its text.
-   3. background: transparent drops the button's default fill. */
+   1. It fills the cells its layout gives it, so the layouts below decide
+      its shape.
+   2. background: transparent drops the button's default fill. */
 .tile {
-  box-sizing: content-box;
-  justify-self: stretch;
-  aspect-ratio: 4 / 3;
   padding: var(--tile-padding);
   background: transparent;
   cursor: pointer;
@@ -67,11 +68,11 @@
   }
 }
 
-/* Fill the 4:3 image area.
+/* Fill the tile.
    1. display: block takes the image off the text baseline. Inline, the
-      room left for descenders would push the tile past 4:3.
-   2. object-fit: contain shows the whole photo; other shapes leave bands
-      of the surface colour. */
+      room left for descenders would push the image past the tile.
+   2. object-fit: contain shows the whole photo; where the tile has
+      another shape, bands of the surface colour remain. */
 .image {
   display: block;
   width: 100%;
@@ -80,7 +81,7 @@
 }
 
 /* The +N count, standing in for the photos after the first three. Like a
-   photo, it fills the 4:3 area; flex centres the number in it. */
+   photo, it fills its tile; flex centres the number in it. */
 .moreCount {
   display: flex;
   align-items: center;
@@ -95,36 +96,44 @@
 
 /* The layouts, one group per value of data-cells: the number of tiles,
    at most four, set by Gallery.tsx.
-   1. Each rule picks a tile by position, spans the row where needed and
-      rounds only the corners on the figure's curve.
+   1. Each rule picks a tile by position, spans rows or columns where
+      needed and rounds only the corners on the figure's curve.
    2. The hover band (.band) follows these corners. */
 
-/* One image: it fills the row. */
+/* One image: it fills the area. */
 .tiles[data-cells='1']>.tile:nth-child(1) {
   grid-column: 1 / -1;
+  grid-row: 1 / -1;
   border-radius: var(--tile-radius);
 }
 
-/* Two images, side by side. */
+/* Two images, side by side, each over both rows. */
 .tiles[data-cells='2']>.tile:nth-child(1) {
+  grid-row: 1 / -1;
   border-top-left-radius: var(--tile-radius);
   border-bottom-left-radius: var(--tile-radius);
 }
 
 .tiles[data-cells='2']>.tile:nth-child(2) {
+  grid-row: 1 / -1;
   border-top-right-radius: var(--tile-radius);
   border-bottom-right-radius: var(--tile-radius);
 }
 
-/* Three images: the first fills the row above the other two. */
+/* Three images: the first on two thirds of the width, over both rows,
+   beside the other two. */
+.tiles[data-cells='3'] {
+  grid-template-columns: 2fr 1fr;
+}
+
 .tiles[data-cells='3']>.tile:nth-child(1) {
-  grid-column: 1 / -1;
+  grid-row: 1 / -1;
   border-top-left-radius: var(--tile-radius);
-  border-top-right-radius: var(--tile-radius);
+  border-bottom-left-radius: var(--tile-radius);
 }
 
 .tiles[data-cells='3']>.tile:nth-child(2) {
-  border-bottom-left-radius: var(--tile-radius);
+  border-top-right-radius: var(--tile-radius);
 }
 
 .tiles[data-cells='3']>.tile:nth-child(3) {
