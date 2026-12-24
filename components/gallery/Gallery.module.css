@@ -147,3 +147,25 @@
 .tiles[data-cells='4']>.tile:nth-child(4) {
   border-bottom-right-radius: var(--tile-radius);
 }
+
+/* One image in the uniform variant: as tall as four cells.
+   1. Four cells are 2px taller than one, at any width: their second row adds
+      8px of padding and band, while their pictures together are 6px less tall.
+   2. The one picture takes up those 2px as 1px more padding above and below:
+      4px, where --tile-padding gives it 3px at the sides. */
+.tiles[data-variant='uniform'][data-cells='1']>.tile {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* Two images in the uniform variant: side by side in the middle.
+   1. The free rows above and below are each half as tall as the images' row.
+      The three together are as tall as the two rows of four cells.
+   2. grid-row puts both tiles into the middle row. */
+.tiles[data-variant='uniform'][data-cells='2'] {
+  grid-template-rows: 1fr 2fr 1fr;
+}
+
+.tiles[data-variant='uniform'][data-cells='2']>.tile {
+  grid-row: 2;
+}

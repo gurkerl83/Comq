@@ -166,7 +166,13 @@ export function EquipmentCatalogue({
               equipment={machine}
               content={content}
               heading='h2'
-              media={<MachineMedia equipment={machine} content={content} />}
+              media={
+                <MachineMedia
+                  equipment={machine}
+                  content={content}
+                  galleryVariant='uniform'
+                />
+              }
               actions={
                 <Button
                   variant='primary'
