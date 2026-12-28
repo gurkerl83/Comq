@@ -83,6 +83,12 @@
   list-style: none;
 }
 
+/* Room for the sticky filter when the keyboard focus scrolls a card into
+   view. */
+.list :focus {
+  scroll-margin-top: 4rem;
+}
+
 /* A category's name above its machines, with a line that runs from the name
    to the end of the row. scroll-margin-top leaves room for the sticky filter
    when the name is scrolled into view. */
