@@ -9,7 +9,10 @@ type TabBarProps = {
   children: ReactNode;
   /** The current tab's name; a new one glides that tab into view. */
   current: string;
-  /** Places the bar and sets its border, padding or fill. */
+  /**
+   * Places the bar and draws its line or fill. --tab-bar-padding sets the
+   * room beside the tabs.
+   */
   className?: string;
 };
 
@@ -22,6 +25,8 @@ type TabBarProps = {
  * 2. The current tab, the one with data-current, glides to the middle of
  *    the bar when current changes: after a tap on a half-visible tab, and
  *    when the page opens on a tab that is out of view.
+ * 3. It has two elements. The outer one takes className, so the bar's line
+ *    and fill stay whole. The inner one scrolls and fades out.
  */
 export function TabBar({ children, current, className }: TabBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
@@ -44,11 +49,10 @@ export function TabBar({ children, current, className }: TabBarProps) {
   }, [current]);
 
   return (
-    <div
-      ref={barRef}
-      className={className ? `${styles.bar} ${className}` : styles.bar}
-    >
-      <div className={styles.tabs}>{children}</div>
+    <div className={className}>
+      <div ref={barRef} className={styles.bar}>
+        {children}
+      </div>
     </div>
   );
 }

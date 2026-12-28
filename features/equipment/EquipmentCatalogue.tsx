@@ -103,36 +103,31 @@ export function EquipmentCatalogue({
 
       <div className={styles.browser}>
         <div className={styles.listPane}>
-          <div className={styles.stickyFilter}>
-            <TabBar
-              className={`${styles.bar} ${styles.filters}`}
-              current={filter}
+          <TabBar className={styles.filters} current={filter}>
+            <Button
+              variant='tab'
+              type='button'
+              className={styles.tab}
+              data-current={filter === 'all'}
+              onClick={() => chooseFilter('all')}
             >
+              {translations.all}
+              <span className={styles.count}>{machines.length}</span>
+            </Button>
+            {groups.map(group => (
               <Button
+                key={group.id}
                 variant='tab'
                 type='button'
                 className={styles.tab}
-                data-current={filter === 'all'}
-                onClick={() => chooseFilter('all')}
+                data-current={filter === group.id}
+                onClick={() => chooseFilter(group.id)}
               >
-                {translations.all}
-                <span className={styles.count}>{machines.length}</span>
+                {group.name}
+                <span className={styles.count}>{group.machines.length}</span>
               </Button>
-              {groups.map(group => (
-                <Button
-                  key={group.id}
-                  variant='tab'
-                  type='button'
-                  className={styles.tab}
-                  data-current={filter === group.id}
-                  onClick={() => chooseFilter(group.id)}
-                >
-                  {group.name}
-                  <span className={styles.count}>{group.machines.length}</span>
-                </Button>
-              ))}
-            </TabBar>
-          </div>
+            ))}
+          </TabBar>
 
           <ul ref={listRef} className={styles.list}>
             {shownGroups.map(group => [

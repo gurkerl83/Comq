@@ -46,18 +46,12 @@
 
 /* The filter stays below the site header, as the progress bar does in the
    selector (WizardProgress.module.css), for as long as the list is on
-   screen. The fill keeps the layer solid where the tab bar fades out at its
-   ends. */
-.stickyFilter {
+   screen. */
+.filters {
+  --tab-bar-padding: 0 0.5rem;
   position: sticky;
   top: var(--site-header-height);
   z-index: 4;
-  background: var(--color-background);
-}
-
-/* The frame of the filter's TabBar. */
-.bar {
-  padding: 0 0.5rem;
   border-bottom: var(--border-width) solid var(--color-border);
   background: var(--color-background);
 }
@@ -140,8 +134,8 @@
 
 /* The tabs fill the row; when they don't fit, they scroll. */
 .tabs {
+  --tab-bar-padding: 0 0.5rem;
   flex: 1;
-  padding: 0 0.5rem;
 }
 
 .panel {
