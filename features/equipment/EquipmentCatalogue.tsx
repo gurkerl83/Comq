@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '../../components/Button';
 import { Link } from '../../components/Link';
@@ -58,6 +58,7 @@ export function EquipmentCatalogue({
   const { machine, tab, tabs, selectMachine, selectTab } =
     useBrowseSelection(machines);
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const listRef = useRef<HTMLUListElement>(null);
   if (!machine) return null;
 
   // The categories in catalogue order, each with its machines.
@@ -79,16 +80,25 @@ export function EquipmentCatalogue({
   };
 
   /**
-   * Narrow the list to a category, or show every machine again. When the
-   * chosen machine is not in the category, its first machine shows.
+   * Narrow the list to a category, or show every machine again.
+   *
+   * 1. When the chosen machine is not in the category, choose the category's
+   *    first machine.
+   * 2. Scroll the list's first line back into view. With 'nearest' the page
+   *    stays where it is while that line is visible. This comes last, because
+   *    selectMachine adds a history entry: the browser notes the scroll
+   *    position at that moment, and Back returns to it.
    *
    * @param next - The category, or 'all'.
    */
   function chooseFilter(next: CategoryFilter) {
     setFilter(next);
-    if (next === 'all' || machine?.category === next) return;
-    const [first] = machines.filter(entry => entry.category === next);
-    if (first) selectMachine(first.slug);
+    if (next !== 'all' && machine?.category !== next) {
+      const [first] = machines.filter(entry => entry.category === next);
+      if (first) selectMachine(first.slug);
+    }
+
+    listRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
   }
 
   return (
@@ -133,7 +143,7 @@ export function EquipmentCatalogue({
             </TabBar>
           </div>
 
-          <ul className={styles.list}>
+          <ul ref={listRef} className={styles.list}>
             {shownGroups.map(group => [
               <li key={group.id} className={styles.groupLabel}>
                 {group.name}

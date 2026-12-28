@@ -85,11 +85,13 @@
 }
 
 /* A category's name above its machines, with a line that runs from the name
-   to the end of the row. */
+   to the end of the row. scroll-margin-top leaves room for the sticky filter
+   when the name is scrolled into view. */
 .groupLabel {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  scroll-margin-top: 4rem;
   padding-top: 0.75rem;
   color: var(--color-text-muted);
   font-size: 0.75rem;
