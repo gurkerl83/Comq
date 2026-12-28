@@ -186,6 +186,12 @@
     display: none;
   }
 
+  /* While an image is open, the preview stays: the image viewer is a dialog
+     inside it, and it blocks the page until the visitor closes it. */
+  .preview:has(dialog[open]) {
+    display: block;
+  }
+
   /* The hint follows the list, without the box's line above it. */
   .hint {
     margin-top: 1rem;
