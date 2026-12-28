@@ -28,9 +28,13 @@
   border-bottom: 2px solid var(--color-action);
 }
 
-/* On phones each row stacks: the topic on its own line, then the two values
-   side by side, each named by its data-label. */
-@media (max-width: 640px) {
+/* In a narrow place each row stacks: the topic on its own line, then the two
+   values side by side, each named by its data-label.
+   1. The place is the preview or a section of the machine's page. Both are
+      size containers.
+   2. Narrow means less than 32rem wide: on a phone, or in the preview while
+      the window is small. */
+@container (width < 32rem) {
   .table thead {
     display: none;
   }

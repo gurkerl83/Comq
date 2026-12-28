@@ -160,8 +160,11 @@
   color: var(--color-text-muted);
 }
 
-/* A section below the details, such as the range drawings or the options. */
+/* A section below the details, such as the range drawings or the options. It
+   is a size container: the @container rules of the parts inside go by its
+   width. */
 .block {
+  container-type: inline-size;
   padding: var(--spacing-content-section) 0;
   border-bottom: var(--border-width) solid var(--color-border);
 }

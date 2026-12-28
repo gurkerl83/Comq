@@ -1,4 +1,5 @@
-/* Options and extras as boxes, two per row; one per row on phones. */
+/* Options and extras as boxes, two per row; one per row on phones and where
+   the container around them is narrower than 32rem. */
 .list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -24,6 +25,12 @@
 }
 
 @media (max-width: 640px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container (width < 32rem) {
   .list {
     grid-template-columns: 1fr;
   }

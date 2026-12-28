@@ -28,9 +28,8 @@
   background: var(--color-surface);
 }
 
-/* The preview and the list are size containers: what is inside them goes by
-   their width, not by the window's (the @container rules here, in
-   MachinePage.module.css and in MachineBrowseCard.module.css). */
+/* The preview and the list are size containers: the @container rules of the
+   parts inside go by their width, not by the window's. */
 .preview,
 .list {
   container-type: inline-size;
