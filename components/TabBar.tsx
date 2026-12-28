@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import styles from './TabBar.module.css';
 
@@ -13,59 +13,18 @@ type TabBarProps = {
   className?: string;
 };
 
-/** The sides of a bar on which tabs are scrolled out of view. */
-type HiddenSides = 'none' | 'start' | 'end' | 'both';
-
-/**
- * Read on which sides of a bar tabs are scrolled out of view. A tab counts
- * as hidden once more than one pixel of it is cut off, because browsers
- * report scroll positions as fractions that rarely add up exactly.
- *
- * @param bar - The scrolling bar.
- * @returns start when tabs are hidden before the first visible one, end when
- * tabs are hidden after the last, both, or none.
- */
-function readHiddenSides(bar: HTMLElement): HiddenSides {
-  const hiddenAtStart = bar.scrollLeft > 1;
-  const hiddenAtEnd = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 1;
-
-  if (hiddenAtStart && hiddenAtEnd) return 'both';
-  if (hiddenAtStart) return 'start';
-  return hiddenAtEnd ? 'end' : 'none';
-}
-
 /**
  * A row of tabs on one line, for Button elements with the tab variant.
  *
  * 1. When the tabs don't fit, the bar scrolls sideways and fades out on
  *    each side where tabs are hidden, so a cut-off label reads as "more
- *    this way" (TabBar.module.css draws the fade from data-hidden).
+ *    this way" (TabBar.module.css draws the fade).
  * 2. The current tab, the one with data-current, glides to the middle of
  *    the bar when current changes: after a tap on a half-visible tab, and
  *    when the page opens on a tab that is out of view.
  */
 export function TabBar({ children, current, className }: TabBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const [hiddenSides, setHiddenSides] = useState<HiddenSides>('none');
-
-  // Keep hiddenSides right when the widths change.
-  // 1. The bar's width changes with the window; the tabs' width changes when
-  //    a different set of tabs shows. ResizeObserver reports both, and
-  //    reports once when it starts, which sets the first value.
-  // 2. Scrolling changes neither width; onScroll below covers it.
-  useEffect(() => {
-    const bar = barRef.current;
-    const tabs = tabsRef.current;
-    if (!bar || !tabs) return;
-
-    const observer = new ResizeObserver(() => {
-      setHiddenSides(readHiddenSides(bar));
-    });
-    observer.observe(bar);
-    observer.observe(tabs);
-    return () => observer.disconnect();
-  }, []);
 
   // Glide the current tab to the middle of the bar, as far as the bar can
   // scroll, so the tabs beside it show too.
@@ -88,12 +47,8 @@ export function TabBar({ children, current, className }: TabBarProps) {
     <div
       ref={barRef}
       className={className ? `${styles.bar} ${className}` : styles.bar}
-      data-hidden={hiddenSides}
-      onScroll={event => setHiddenSides(readHiddenSides(event.currentTarget))}
     >
-      <div ref={tabsRef} className={styles.tabs}>
-        {children}
-      </div>
+      <div className={styles.tabs}>{children}</div>
     </div>
   );
 }

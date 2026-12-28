@@ -1,43 +1,99 @@
 /* A row of tabs on one line. When the tabs don't fit, the bar scrolls
    sideways without a scrollbar.
-   1. --tab-bar-fade is how far the fade reaches in from an edge.
-   2. contain: inline-size keeps the bar as wide as its place allows, however
+   1. contain: inline-size keeps the bar as wide as its place allows, however
       wide its tabs are; without it a long row of tabs widens the page.
-   3. The rule sets no border, padding or fill: the place that uses the bar
+   2. The rule sets no border, padding or fill: the place that uses the bar
       sets those through className. */
 .bar {
-  --tab-bar-fade: 3rem;
-
   contain: inline-size;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-/* The tabs side by side, as wide as they are together. TabBar.tsx watches
-   this width to know whether tabs are hidden. */
+/* The tabs side by side, as wide as they are together. */
 .tabs {
   display: flex;
   width: max-content;
 }
 
-/* The fade on each side where tabs are hidden; TabBar.tsx sets data-hidden.
-   A mask fades the labels themselves, whatever is behind the bar. */
-.bar[data-hidden='start'] {
-  mask-image: linear-gradient(to right, transparent, #000 var(--tab-bar-fade));
+/* The fade at both ends of the bar
+
+   A label that is cut off fades out, so it reads as "more this way".
+   1. The more is hidden on a side, the wider its fade: the hidden distance
+      minus 1rem, but at most 3rem.
+   2. The 1rem is the empty room beside the labels. No text is cut off there.
+   3. When all tabs fit, nothing is hidden, so there is no fade.
+
+   Example: 98px of the tabs don't fit, and the bar is scrolled by 44px.
+   1. Left: 44px are hidden, so the fade is 44 - 16 = 28px wide.
+   2. Right: 54px are hidden, so the fade is 54 - 16 = 38px wide.
+
+   The rules below: the two widths, how they change, and what drives them. */
+
+/* The two widths. @property tells the browser that they are lengths; without
+   it they would jump instead of growing. */
+@property --tab-bar-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
-.bar[data-hidden='end'] {
-  mask-image: linear-gradient(to left, transparent, #000 var(--tab-bar-fade));
+@property --tab-bar-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
-.bar[data-hidden='both'] {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--tab-bar-fade),
-    #000 calc(100% - var(--tab-bar-fade)),
-    transparent
-  );
+/* How they change: the left fade grows from 0 to 3rem. */
+@keyframes fade-start {
+  to {
+    --tab-bar-fade-start: 3rem;
+  }
+}
+
+/* The right fade shrinks from 3rem to 0. */
+@keyframes fade-end {
+  from {
+    --tab-bar-fade-end: 3rem;
+  }
+}
+
+/* What drives them
+
+   Drawing: mask-image sets how visible the bar is from left to right.
+   transparent hides it, #000 shows it.
+
+   Timing: the animations follow the scrolling, not the clock.
+   1. animation-timeline: scroll(self inline) means this bar's own sideways
+      scrolling. When it stops, the fade stops; scrolling back reverses it.
+   2. animation-range is the part of the way in which a fade changes.
+      The left one: from 1rem to 4rem after the start.
+      The right one: from 4rem to 1rem before the end.
+   3. both keeps the width outside that part: the first one before it, the
+      last one after it.
+   4. linear changes the width evenly.
+   5. 1s is not a real second, but it has to be there. Without it Next writes
+      0s, and the fade jumps.
+
+   Browsers: Chrome 115, Safari 26, Firefox 159 and later know this timeline.
+   Older ones skip the block, and their tabs scroll without a fade. */
+@supports (animation-timeline: scroll()) {
+  .bar {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--tab-bar-fade-start),
+      #000 calc(100% - var(--tab-bar-fade-end)),
+      transparent
+    );
+    animation:
+      fade-start 1s linear both,
+      fade-end 1s linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      1rem 4rem,
+      calc(100% - 4rem) calc(100% - 1rem);
+  }
 }
 
 /* The current tab glides into view, unless the visitor asked for less
