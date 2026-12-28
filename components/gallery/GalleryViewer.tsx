@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -21,7 +22,7 @@ import styles from './GalleryViewer.module.css';
 type GalleryViewerProps = GalleryContent & {
   /** Index of the image the viewer opens on. */
   initialIndex: number;
-  /** Called when the dialog closes, by Esc or the close button. */
+  /** Called when the dialog closes: by Esc, the close button, Back or Forward. */
   onClose: () => void;
 };
 
@@ -100,6 +101,8 @@ function ViewerSlide({
  *    are created once.
  * 3. The arrows, the keys and the thumbnails only scroll the track, and so does
  *    a swipe. Whatever moved it, the image in view is the current one.
+ * 4. The browser's Back and Forward close the viewer, because the page behind
+ *    it changes.
  */
 export function GalleryViewer({
   images,
@@ -124,6 +127,19 @@ export function GalleryViewer({
     if (dialog && !dialog.open) dialog.showModal();
     scrollToSlide(trackRef.current, initialIndex);
   }, [initialIndex]);
+
+  // Close the viewer when the visitor presses the browser's Back or Forward.
+  // 1. popstate is the browser's event for both. It fires on the window, once
+  //    the address has changed.
+  // 2. The dialog itself doesn't react to popstate, so this Effect closes it.
+  // 3. close() does the same as the close button: the dialog calls onClose, and
+  //    the gallery removes the viewer.
+  // 4. The viewer is there only while it is open, so this listens only then.
+  useEffect(() => {
+    const close = () => dialogRef.current?.close();
+    window.addEventListener('popstate', close);
+    return () => window.removeEventListener('popstate', close);
+  }, []);
 
   /**
    * Show the image at this index by scrolling the track to it. The current
