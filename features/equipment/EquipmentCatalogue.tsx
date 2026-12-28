@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { Button } from '../../components/Button';
 import { Link } from '../../components/Link';
@@ -20,8 +20,8 @@ import { MachineMedia } from './MachineMedia';
 import { MachineOverview } from './MachineOverview';
 import { MachineRangeViews } from './MachineRangeViews';
 import { Specifications } from './selector/components/Specifications';
-import type { EquipmentCategoryId, EquipmentEntry } from './types';
-import { useBrowseSelection } from './useBrowseSelection';
+import type { EquipmentEntry } from './types';
+import { useBrowseSelection, type CategoryFilter } from './useBrowseSelection';
 import styles from './EquipmentCatalogue.module.css';
 
 type EquipmentCatalogueProps = {
@@ -30,9 +30,6 @@ type EquipmentCatalogueProps = {
   /** The machines to list; without any, the section is left out. */
   machines: EquipmentEntry[];
 };
-
-/** The list's filter: every machine, or the machines of one category. */
-type CategoryFilter = EquipmentCategoryId | 'all';
 
 /**
  * The sales-page catalogue: a list of the machines and a preview of the
@@ -43,8 +40,9 @@ type CategoryFilter = EquipmentCategoryId | 'all';
  *    not shown: each card opens the machine's page (MachineBrowseCard).
  * 2. The filter above the list narrows it to one category. Choosing a
  *    category shows its first machine unless the chosen one belongs to it.
- * 3. The chosen machine and tab are in the address, so a link opens the
- *    same preview and Back returns to the previous one (useBrowseSelection).
+ * 3. The filter, the chosen machine and its tab are in the address, so a
+ *    link opens the same view and Back returns to the previous one
+ *    (useBrowseSelection).
  * 4. The preview reuses the machine page's parts: MachineMedia,
  *    MachineOverview and one content section per tab.
  */
@@ -55,9 +53,8 @@ export function EquipmentCatalogue({
   const translations = getCatalogueContent(locale);
   const content = getMachineContent(locale);
   const navigation = getEquipmentNavigationContent(locale);
-  const { machine, tab, tabs, selectMachine, selectTab } =
+  const { machine, tab, tabs, filter, selectMachine, selectTab, selectFilter } =
     useBrowseSelection(machines);
-  const [filter, setFilter] = useState<CategoryFilter>('all');
   const listRef = useRef<HTMLUListElement>(null);
   if (!machine) return null;
 
@@ -82,22 +79,16 @@ export function EquipmentCatalogue({
   /**
    * Narrow the list to a category, or show every machine again.
    *
-   * 1. When the chosen machine is not in the category, choose the category's
-   *    first machine.
+   * 1. Change the filter. A different one adds a history entry.
    * 2. Scroll the list's first line back into view. With 'nearest' the page
    *    stays where it is while that line is visible. This comes last, because
-   *    selectMachine adds a history entry: the browser notes the scroll
-   *    position at that moment, and Back returns to it.
+   *    the browser notes the scroll position when the entry is added, and
+   *    Back returns to it.
    *
    * @param next - The category, or 'all'.
    */
   function chooseFilter(next: CategoryFilter) {
-    setFilter(next);
-    if (next !== 'all' && machine?.category !== next) {
-      const [first] = machines.filter(entry => entry.category === next);
-      if (first) selectMachine(first.slug);
-    }
-
+    selectFilter(next);
     listRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
   }
 

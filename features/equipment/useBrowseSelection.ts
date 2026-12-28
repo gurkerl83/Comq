@@ -1,57 +1,57 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useEffectEvent } from 'react';
 
-import { useQueryParam } from '../../lib/navigation/useQueryParam';
 import {
   getMachineTabs,
   readMachineTab,
   type MachineTab
 } from './machine-tabs';
-import type { EquipmentEntry } from './types';
+import type { EquipmentCategoryId, EquipmentEntry } from './types';
+
+/** The address parameter that names the list's category. */
+export const BROWSE_CATEGORY_PARAM = 'category';
 
 /** The address parameter that names the machine in the catalogue preview. */
 export const BROWSE_MACHINE_PARAM = 'machine';
 
-/** The address parameter that names the preview's tab. */
-export const BROWSE_TAB_PARAM = 'tab';
+/** The address parameter that names the part of the details the tab shows. */
+export const BROWSE_DETAILS_PARAM = 'details';
 
-/** The machine the catalogue preview shows, and its tab. */
+/** The list's filter: every machine, or the machines of one category. */
+export type CategoryFilter = EquipmentCategoryId | 'all';
+
+/** The machine the catalogue preview shows, its tab and the list's filter. */
 type BrowseSelection = {
   /** The machine in the preview; undefined only while the list is empty. */
   machine: EquipmentEntry | undefined;
   /** The preview's tab, one the machine has content for. */
   tab: MachineTab;
+  /** The list's filter: the machine's category, or 'all'. */
+  filter: CategoryFilter;
 };
 
 /**
- * The machine the catalogue preview shows and its tab, kept in the page
- * address and the browser history. It follows useSelectionStep: a click
- * shows its choice at once (fast path), and Back or Forward show what the
- * address names (slow path).
+ * The machine the catalogue preview shows, its tab and the list's filter,
+ * read from the page address. A click changes the address, as Back and
+ * Forward do, and the page shows what the address names.
  *
- * 1. The address names the machine in BROWSE_MACHINE_PARAM and the tab in
- *    BROWSE_TAB_PARAM: ?machine=demo-jumbo-j1&tab=options.
- *    The first machine and the specifications tab stay out of the address.
- * 2. selectMachine and selectTab add a history entry, so Back returns to the
- *    machine or tab shown before.
- * 3. A machine that doesn't exist shows the first machine, and a tab the
- *    machine has no content for shows its specifications; the address is
- *    corrected in place.
+ * 1. The address names the category in BROWSE_CATEGORY_PARAM, the machine in
+ *    BROWSE_MACHINE_PARAM and its tab in BROWSE_DETAILS_PARAM:
+ *    ?category=jumbo&machine=demo-jumbo-j2&details=options.
+ *    The filter 'all', the first machine and the specifications tab stay out
+ *    of the address.
+ * 2. selectMachine, selectTab and selectFilter add a history entry, so Back
+ *    returns to what was shown before.
+ * 3. An address that leaves something out, or names something that doesn't
+ *    fit, still shows a machine (getSelectionFromAddress). It is corrected in
+ *    place.
  *
  * @param machines - The machines in catalogue order.
- * @returns The machine and its tab, the tabs it has, selectMachine and
- *   selectTab.
+ * @returns The machine and its tab, the tabs it has, the filter,
+ *   selectMachine, selectTab and selectFilter.
  */
 export function useBrowseSelection(machines: EquipmentEntry[]) {
-  const {
-    value: requestedMachine,
-    push: pushMachine,
-    replace: replaceMachine
-  } = useQueryParam(BROWSE_MACHINE_PARAM);
-  const {
-    value: requestedTab,
-    push: pushTab,
-    replace: replaceTab
-  } = useQueryParam(BROWSE_TAB_PARAM);
+  const query = useSearchParams();
   const [firstMachine] = machines;
 
   /**
@@ -73,54 +73,82 @@ export function useBrowseSelection(machines: EquipmentEntry[]) {
   }
 
   /**
-   * The machine and tab to show for what the address names.
+   * The machine, tab and filter to show for what an address names.
    *
-   * @param machineValue - The machine slug the address names, or null.
-   * @param tabValue - The tab the address names, or null.
-   * @returns The named machine and tab, or the first machine and the
-   *   specifications where the address names none or one that doesn't exist.
+   * 1. The machine is the first one found in this order:
+   *    a. The machine the address names.
+   *    b. The first machine of the category the address names.
+   *       This is for a link with only a category, such as
+   *       ?category=scooptram, or with a machine that no longer exists.
+   *    c. The first machine of all.
+   * 2. The tab is the named one when the machine has content for it, otherwise
+   *    the specifications.
+   * 3. The filter is the named category when the machine is in it, otherwise
+   *    'all'.
+   *
+   * @param params - The address's query.
+   * @returns The machine, tab and filter.
    */
-  function getSelectionFromAddress(
-    machineValue: string | null,
-    tabValue: string | null
-  ): BrowseSelection {
-    const machine =
-      machines.find(entry => entry.slug === machineValue) ?? firstMachine;
-    return { machine, tab: getAvailableTab(machine, readMachineTab(tabValue)) };
+  function getSelectionFromAddress(params: URLSearchParams): BrowseSelection {
+    const category = params.get(BROWSE_CATEGORY_PARAM);
+    const slug = params.get(BROWSE_MACHINE_PARAM);
+
+    let machine = machines.find(entry => entry.slug === slug);
+    if (!machine) machine = machines.find(entry => entry.category === category);
+    if (!machine) machine = firstMachine;
+
+    const wanted = readMachineTab(params.get(BROWSE_DETAILS_PARAM));
+    const tab = getAvailableTab(machine, wanted);
+
+    if (machine?.category === category) {
+      return { machine, tab, filter: machine.category };
+    }
+    return { machine, tab, filter: 'all' };
   }
 
   /**
-   * The value of BROWSE_MACHINE_PARAM for a machine.
-   * The first machine gets null, which leaves the parameter out.
+   * The page's address for a machine, a tab and a filter.
    *
-   * @param machine - The machine the address names.
-   * @returns null for the first machine, otherwise its slug.
+   * 1. The category comes first, then the machine, then its details.
+   * 2. 'all', the first machine and the specifications stay out of it.
+   * 3. Other parameters stay, before these three.
+   * 4. A # is left out. With it, Back would jump to the place it names
+   *    instead of where the visitor was.
+   *
+   * @param target - The machine, tab and filter to name.
+   * @returns The path and the query.
    */
-  function getMachineParamValue(
-    machine: EquipmentEntry | undefined
-  ): string | null {
-    if (!machine || machine === firstMachine) return null;
-    return machine.slug;
+  function createAddress({ machine, tab, filter }: BrowseSelection): string {
+    const address = new URL(window.location.href);
+    const params = address.searchParams;
+    params.delete(BROWSE_CATEGORY_PARAM);
+    params.delete(BROWSE_MACHINE_PARAM);
+    params.delete(BROWSE_DETAILS_PARAM);
+    if (filter !== 'all') params.set(BROWSE_CATEGORY_PARAM, filter);
+    if (machine && machine !== firstMachine) {
+      params.set(BROWSE_MACHINE_PARAM, machine.slug);
+    }
+    if (tab !== 'specifications') params.set(BROWSE_DETAILS_PARAM, tab);
+    return address.pathname + address.search;
+  }
+
+  const selection = getSelectionFromAddress(query);
+
+  /**
+   * Add a history entry for a machine, a tab and a filter, unless the address
+   * already names them. One click can change several of them, so all of them
+   * go into one entry.
+   *
+   * @param target - The machine, tab and filter to show.
+   */
+  function show(target: BrowseSelection) {
+    const address = createAddress(target);
+    if (address === window.location.pathname + window.location.search) return;
+    window.history.pushState(null, '', address);
   }
 
   /**
-   * The value of BROWSE_TAB_PARAM for a tab.
-   * The specifications get null, which leaves the parameter out.
-   *
-   * @param tab - The tab the address names.
-   * @returns null for the specifications, otherwise the tab.
-   */
-  function getTabParamValue(tab: MachineTab): string | null {
-    if (tab === 'specifications') return null;
-    return tab;
-  }
-
-  const [selection, setSelection] = useState(() =>
-    getSelectionFromAddress(requestedMachine, requestedTab)
-  );
-
-  /**
-   * Show another machine in the preview and add a history entry for it.
+   * Show another machine in the preview.
    * The tab stays when the machine has content for it.
    *
    * @param slug - The machine to show.
@@ -128,68 +156,62 @@ export function useBrowseSelection(machines: EquipmentEntry[]) {
   function selectMachine(slug: string) {
     const machine = machines.find(entry => entry.slug === slug) ?? firstMachine;
     const tab = getAvailableTab(machine, selection.tab);
-    // Fast path: show the machine in the click's own render.
-    setSelection({ machine, tab });
-    // Record the machine in the history; the address follows one render later.
-    pushMachine(getMachineParamValue(machine));
-    // The new entry still names the old tab; correct it when the tab changed.
-    if (tab !== selection.tab) replaceTab(getTabParamValue(tab));
+    show({ machine, tab, filter: selection.filter });
   }
 
   /**
-   * Show another tab of the machine and add a history entry for it.
+   * Show another tab of the machine.
    *
    * @param tab - The tab to show.
    */
   function selectTab(tab: MachineTab) {
-    // Fast path: show the tab in the click's own render.
-    setSelection({ machine: selection.machine, tab });
-    // Record the tab in the history; the address follows one render later.
-    pushTab(getTabParamValue(tab));
+    show({ ...selection, tab });
   }
 
   /**
-   * Show what the address names, and keep the address honest.
-   * It runs whenever the address's machine or tab changes: after the
-   * browser's Back or Forward, after a click and once after a full page
-   * load. useEffectEvent lets it read the current selection without making
-   * the selection a dependency; useSelectionStep explains why that matters.
+   * Narrow the list to a category, or show every machine again. When the
+   * machine is not in the category, the category's first machine shows.
    *
-   * @param machineValue - The machine slug the address names, or null.
-   * @param tabValue - The tab the address names, or null.
+   * @param filter - The category, or 'all'.
    */
-  const onRequestedChange = useEffectEvent(
-    (machineValue: string | null, tabValue: string | null) => {
-      const target = getSelectionFromAddress(machineValue, tabValue);
-      const targetMachineValue = getMachineParamValue(target.machine);
-      const targetTabValue = getTabParamValue(target.tab);
-      // Correction: replace the address only where it names something else.
-      if (machineValue !== targetMachineValue) {
-        replaceMachine(targetMachineValue);
-      }
-      if (tabValue !== targetTabValue) replaceTab(targetTabValue);
-      // Already shown, as after a click or a full page load.
-      if (
-        target.machine === selection.machine &&
-        target.tab === selection.tab
-      ) {
-        return;
-      }
-      // Slow path: Back or Forward reached another machine or tab.
-      setSelection(target);
+  function selectFilter(filter: CategoryFilter) {
+    let { machine } = selection;
+    if (filter !== 'all' && machine?.category !== filter) {
+      machine = machines.find(entry => entry.category === filter);
     }
-  );
+    const tab = getAvailableTab(machine, selection.tab);
+    show({ machine, tab, filter });
+  }
 
-  // Follow the machine and tab the address names whenever they change.
+  /**
+   * Correct the address in place when it is not the one createAddress writes.
+   * Examples are a machine that doesn't exist, a category the machine is not
+   * in, and the parameters in another order.
+   *
+   * 1. It works from the address bar, because the visitor can click again
+   *    before the page shows the last click.
+   * 2. It passes the entry's current state on, as useQueryParam's replace
+   *    does, so Next's data stays in the entry.
+   */
+  const correctAddress = useEffectEvent(() => {
+    const params = new URLSearchParams(window.location.search);
+    const address = createAddress(getSelectionFromAddress(params));
+    if (address === window.location.pathname + window.location.search) return;
+    window.history.replaceState(window.history.state, '', address);
+  });
+
+  // Check the address when the page opens and whenever its query changes.
   useEffect(() => {
-    onRequestedChange(requestedMachine, requestedTab);
-  }, [requestedMachine, requestedTab]);
+    correctAddress();
+  }, [query]);
 
   return {
     machine: selection.machine,
     tab: selection.tab,
     tabs: selection.machine ? getMachineTabs(selection.machine) : [],
+    filter: selection.filter,
     selectMachine,
-    selectTab
+    selectTab,
+    selectFilter
   };
 }

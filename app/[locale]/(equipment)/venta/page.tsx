@@ -15,8 +15,9 @@ export async function generateMetadata({ params }: LocalePageProps) {
 }
 
 export default async function Page({ params }: LocalePageProps) {
-  // The catalogue's address names the chosen machine and tab, so the page
-  // renders on request, with the address the visitor opened.
+  // The catalogue's address names the list's category, the chosen machine and
+  // its tab, so the page renders on request, with the address the visitor
+  // opened.
   await connection();
   const locale = await getRouteLocale(params);
   const dictionary = await getDictionary(locale);
