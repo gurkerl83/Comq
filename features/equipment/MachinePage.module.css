@@ -52,12 +52,22 @@
       with .actions to its right, below them the pictures on the left and
       .facts on the right.
    2. Below 32rem everything stacks in markup order: the category and the
-      name, the pictures, .facts, then .actions. */
+      name, the pictures, .facts, then .actions.
+   3. It is a grid at every width, so an open image viewer, which is inside
+      the pictures, keeps its image when the width passes 32rem. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage .summary {
+  margin-top: 0;
+}
+
 @container (width >= 32rem) {
   /* The right column is at least as wide as the buttons beside the name,
      so their labels stay on one line. */
   .stage {
-    display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(max-content, 2fr);
     align-items: start;
     column-gap: 1.5rem;
@@ -94,10 +104,6 @@
     grid-column: 2;
     grid-row: 3;
     contain: inline-size;
-  }
-
-  .stage .summary {
-    margin-top: 0;
   }
 }
 
