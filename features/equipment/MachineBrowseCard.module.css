@@ -9,9 +9,7 @@
 /* Photographs are on white, so the thumbnail's frame stays white in both
    themes. */
 .thumbnail {
-  display: grid;
   grid-row: span 2;
-  place-items: center;
   overflow: hidden;
   aspect-ratio: 1;
   border: var(--border-width) solid var(--color-border);
