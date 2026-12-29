@@ -68,6 +68,28 @@
   }
 }
 
+/* A label in a tab bar: no box, a 3px line below it. While data-selected is
+   true the line and the label take the accent and text colours; the other
+   tabs are muted. The same 3px above, always transparent, keep the label in
+   the middle. */
+.tab {
+  border-width: 3px 0;
+  border-radius: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+}
+
+.tab[data-selected='true'] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--color-text);
+  }
+}
+
 /* Last, so a disabled button keeps this look under the pointer too. */
 .button:disabled {
   border-color: var(--color-border);

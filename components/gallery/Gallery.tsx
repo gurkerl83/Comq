@@ -3,17 +3,29 @@
 import { useState } from 'react';
 import Image from 'next/image';
 
-import { getGalleryLayout, type GalleryContent } from './Gallery.svc';
+import {
+  getGalleryLayout,
+  type GalleryContent,
+  type GalleryVariant
+} from './Gallery.svc';
 import { GalleryViewer } from './GalleryViewer';
 import styles from './Gallery.module.css';
 
 /** Inputs for the image mosaic and its keyboard-accessible viewer. */
-export type GalleryProps = GalleryContent;
+export type GalleryProps = GalleryContent & {
+  /**
+   * `uniform` keeps the gallery equally tall for any number of images, for a
+   * place where one gallery replaces another. Left out, the height follows
+   * the number of images (`natural`).
+   */
+  variant?: GalleryVariant;
+};
 
-export function Gallery({ images, labels }: GalleryProps) {
+export function Gallery({ images, labels, variant = 'natural' }: GalleryProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const { cellCount, visibleCount, extraCount } = getGalleryLayout(
-    images.length
+    images.length,
+    variant
   );
 
   if (images.length === 0) return null;
@@ -23,6 +35,7 @@ export function Gallery({ images, labels }: GalleryProps) {
       <div
         className={styles.tiles}
         data-cells={cellCount}
+        data-variant={variant}
         role='group'
         aria-label={labels.label}
       >

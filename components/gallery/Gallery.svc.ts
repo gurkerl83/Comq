@@ -52,11 +52,36 @@ export type GalleryCurrentMark = Pick<GallerySelection, 'track'> & {
   isCurrent: () => boolean;
 };
 
-/** Reserve the fourth cell for a count when the collection exceeds four images. */
-export function getGalleryLayout(imageCount: number) {
-  return {
-    cellCount: Math.min(imageCount, 4),
-    visibleCount: imageCount > 4 ? 3 : imageCount,
-    extraCount: imageCount > 4 ? imageCount - 3 : 0
-  };
+/**
+ * The two ways the gallery lays out its images.
+ * - `natural`: the height follows the number of images.
+ * - `uniform`: the same height for any number of images.
+ */
+export type GalleryVariant = 'natural' | 'uniform';
+
+/**
+ * Chooses the gallery's layout and how many images it shows.
+ *
+ * @param imageCount - The number of images in the collection.
+ * @param variant - `uniform` keeps one height for any number of images,
+ *   `natural` does not.
+ * @returns
+ * - `cellCount`: the number of cells, for the layouts in Gallery.module.css.
+ * - `visibleCount`: the number of images shown.
+ * - `extraCount`: the number of images not shown, for the "+N" tile.
+ */
+export function getGalleryLayout(imageCount: number, variant: GalleryVariant) {
+  // More than four images: the first three and the "+N" tile.
+  if (imageCount > 4) {
+    return { cellCount: 4, visibleCount: 3, extraCount: imageCount - 3 };
+  }
+
+  // Three images in `uniform`: the layout for four, the last cell stays empty.
+  // The layout for three is taller than the others.
+  if (imageCount === 3 && variant === 'uniform') {
+    return { cellCount: 4, visibleCount: 3, extraCount: 0 };
+  }
+
+  // Otherwise: one cell per image.
+  return { cellCount: imageCount, visibleCount: imageCount, extraCount: 0 };
 }
