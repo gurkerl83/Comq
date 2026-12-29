@@ -4,7 +4,7 @@ import { useRef } from 'react';
 
 import { Button } from '../../components/Button';
 import { Link } from '../../components/Link';
-import { TabBar } from '../../components/TabBar';
+import { Tab, TabBar } from '../../components/TabBar';
 import {
   createHrefForLocale,
   type SupportedLocale
@@ -103,29 +103,25 @@ export function EquipmentCatalogue({
 
       <div className={styles.browser}>
         <div className={styles.listPane}>
-          <TabBar className={styles.filters} current={filter}>
-            <Button
-              variant='tab'
-              type='button'
+          <TabBar className={styles.filters}>
+            <Tab
               className={styles.tab}
-              data-current={filter === 'all'}
+              selected={filter === 'all'}
               onClick={() => chooseFilter('all')}
             >
               {translations.all}
               <span className={styles.count}>{machines.length}</span>
-            </Button>
+            </Tab>
             {groups.map(group => (
-              <Button
+              <Tab
                 key={group.id}
-                variant='tab'
-                type='button'
                 className={styles.tab}
-                data-current={filter === group.id}
+                selected={filter === group.id}
                 onClick={() => chooseFilter(group.id)}
               >
                 {group.name}
                 <span className={styles.count}>{group.machines.length}</span>
-              </Button>
+              </Tab>
             ))}
           </TabBar>
 
@@ -189,17 +185,15 @@ export function EquipmentCatalogue({
           </div>
 
           <div className={styles.tabRow}>
-            <TabBar className={styles.tabs} current={tab}>
+            <TabBar className={styles.tabs}>
               {tabs.map(id => (
-                <Button
+                <Tab
                   key={id}
-                  variant='tab'
-                  type='button'
-                  data-current={id === tab}
+                  selected={id === tab}
                   onClick={() => selectTab(id)}
                 >
                   {tabLabels[id]}
-                </Button>
+                </Tab>
               ))}
             </TabBar>
           </div>

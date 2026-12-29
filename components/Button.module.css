@@ -68,7 +68,7 @@
   }
 }
 
-/* A label in a tab bar: no box, a 3px line below it. While data-current is
+/* A label in a tab bar: no box, a 3px line below it. While data-selected is
    true the line and the label take the accent and text colours; the other
    tabs are muted. The same 3px above, always transparent, keep the label in
    the middle. */
@@ -79,7 +79,7 @@
   background: transparent;
 }
 
-.tab[data-current='true'] {
+.tab[data-selected='true'] {
   border-bottom-color: var(--color-accent);
   color: var(--color-text);
 }

@@ -101,7 +101,7 @@
   }
 }
 
-/* The current tab glides into view, unless the visitor asked for less
+/* The selected tab glides into view, unless the visitor asked for less
    motion; then it jumps. */
 @media (prefers-reduced-motion: no-preference) {
   .bar {

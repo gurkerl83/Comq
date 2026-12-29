@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 
-import { Button } from '../../components/Button';
-import { TabBar } from '../../components/TabBar';
+import { Tab, TabBar } from '../../components/TabBar';
 import type { MachineContent } from './machine-content';
 import { Specifications } from './selector/components/Specifications';
 import type { EquipmentDrawingView, EquipmentEntry } from './types';
@@ -45,17 +44,15 @@ export function MachineRangeViews({
 
   return (
     <>
-      <TabBar className={styles.views} current={drawing.view}>
+      <TabBar className={styles.views}>
         {equipment.drawings.map(item => (
-          <Button
+          <Tab
             key={item.view}
-            variant='tab'
-            type='button'
-            data-current={item.view === drawing.view}
+            selected={item.view === drawing.view}
             onClick={() => setChosenView(item.view)}
           >
             {content.views[item.view]}
-          </Button>
+          </Tab>
         ))}
       </TabBar>
       <figure className={styles.drawing}>

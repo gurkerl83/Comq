@@ -1,14 +1,18 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode
+} from 'react';
 
+import { Button } from './Button';
 import styles from './TabBar.module.css';
 
 type TabBarProps = {
-  /** The tabs: Button elements with the tab variant. */
+  /** The tabs: Tab elements. */
   children: ReactNode;
-  /** The current tab's name; a new one glides that tab into view. */
-  current: string;
   /**
    * Places the bar and draws its line or fill. --tab-bar-padding sets the
    * room beside the tabs.
@@ -45,39 +49,62 @@ function scrollTabToMiddle(bar: HTMLElement, tab: Element) {
   bar.scrollTo({ left });
 }
 
-/**
- * A row of tabs on one line, for Button elements with the tab variant.
- *
- * 1. When the tabs don't fit, the bar scrolls sideways and fades out on
- *    each side where tabs are hidden, so a cut-off label reads as "more
- *    this way" (TabBar.module.css draws the fade).
- * 2. The current tab, the one with data-current, glides to the middle of
- *    the bar when current changes: after a tap on a half-visible tab, and
- *    when the page opens on a tab that is out of view. It does so again
- *    when the bar's width changes, for example when a tablet is turned.
- * 3. It has two elements. The outer one takes className, so the bar's line
- *    and fill stay whole. The inner one scrolls and fades out.
- */
-export function TabBar({ children, current, className }: TabBarProps) {
-  const barRef = useRef<HTMLDivElement>(null);
+type TabProps = ComponentPropsWithoutRef<'button'> & {
+  /** True while this tab is the selected one. */
+  selected: boolean;
+};
 
-  // Keep the current tab in view. The observer calls scrollTabToMiddle when
-  // it starts, and again each time the bar's width changes.
+/**
+ * One tab, a direct child of TabBar.
+ *
+ * 1. The selected tab is marked with the accent colour (Button.module.css
+ *    draws it).
+ * 2. The bar scrolls to a tab when it becomes the selected one, and when the
+ *    page opens on it. It does so again when the bar's width changes, for
+ *    example when a tablet is turned.
+ */
+export function Tab({ selected, ...buttonProps }: TabProps) {
+  const tabRef = useRef<HTMLButtonElement>(null);
+
+  // Bring this tab into view while it is selected. Only the selected tab has
+  // an observer, so there is one for each bar. It calls scrollTabToMiddle when
+  // it starts, and each time the bar's width changes.
   useEffect(() => {
-    const bar = barRef.current;
-    const tab = bar?.querySelector("[data-current='true']");
-    if (!bar || !tab) return;
+    if (!selected) return;
+
+    const tab = tabRef.current;
+    const bar = tab?.parentElement;
+    if (!tab || !bar) return;
 
     const observer = new ResizeObserver(() => scrollTabToMiddle(bar, tab));
     observer.observe(bar);
     return () => observer.disconnect();
-  }, [current]);
+  }, [selected]);
 
   return (
+    <Button
+      {...buttonProps}
+      ref={tabRef}
+      variant='tab'
+      type='button'
+      data-selected={selected}
+    />
+  );
+}
+
+/**
+ * A row of tabs on one line.
+ *
+ * 1. When the tabs don't fit, the bar scrolls sideways and fades out on
+ *    each side where tabs are hidden, so a cut-off label reads as "more
+ *    this way" (TabBar.module.css draws the fade).
+ * 2. It has two elements. The outer one takes className, so the bar's line
+ *    and fill stay whole. The inner one scrolls and fades out.
+ */
+export function TabBar({ children, className }: TabBarProps) {
+  return (
     <div className={className}>
-      <div ref={barRef} className={styles.bar}>
-        {children}
-      </div>
+      <div className={styles.bar}>{children}</div>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export type ButtonProps = {
   /**
    * primary is filled with the action colour; secondary is outlined; text is
    * an underlined label without a box; tab is a label in a tab bar, marked
-   * with the accent colour while data-current is true.
+   * with the accent colour while data-selected is true.
    */
   variant: 'primary' | 'secondary' | 'text' | 'tab';
 } & (NativeButtonProps | LinkProps);
