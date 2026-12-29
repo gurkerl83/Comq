@@ -27,7 +27,8 @@ type MachineEquipmentProps = {
 
 /**
  * The machine's options with their choices, then its optional extras, as a
- * list of boxes. The page or the preview around it adds the heading.
+ * list of boxes. The machine page adds the heading; in the preview the tab
+ * names it.
  */
 export function MachineEquipment({
   equipment,

@@ -11,8 +11,8 @@ type MachineComqVersionProps = {
 
 /**
  * How the version COMQ supplies differs from the factory model: one row per
- * topic, the factory value beside the COMQ value. The page or the preview
- * around it adds the heading.
+ * topic, the factory value beside the COMQ value. The machine page adds the
+ * heading; in the preview the tab names it.
  */
 export function MachineComqVersion({
   equipment,

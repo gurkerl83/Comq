@@ -33,9 +33,9 @@ type SelectableCardProps = Omit<
   'as' | 'onClick' | 'onKeyDown' | 'tabIndex'
 > & {
   /**
-   * True while this card is the current choice. The caller computes it from
-   * the form value on every render, so it is not a starting value like
-   * defaultChecked.
+   * True while this card is the current choice. The caller computes it on
+   * every render, from the form value in the selector and from the address in
+   * the machine list, so it is not a starting value like defaultChecked.
    */
   selected: boolean;
   /** Choose this card; not called while it is already chosen. */

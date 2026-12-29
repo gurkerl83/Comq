@@ -19,8 +19,8 @@ type MachineRangeViewsProps = {
 /**
  * The machine's range drawings, one at a time: a tab per view, then the
  * drawing with its caption and, when the view has any, its named dimensions
- * as a table. The page or the preview around it adds the heading; nothing
- * shows when the machine has no drawings.
+ * as a table. The machine page adds the heading; in the preview the tab names
+ * it. Nothing shows when the machine has no drawings.
  *
  * The key gives each drawing its own image element. The previous drawing
  * goes away at once, and the new one's place stays empty until it has
