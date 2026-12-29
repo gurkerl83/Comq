@@ -21,6 +21,10 @@ type MachineRangeViewsProps = {
  * drawing with its caption and, when the view has any, its named dimensions
  * as a table. The page or the preview around it adds the heading; nothing
  * shows when the machine has no drawings.
+ *
+ * The key gives each drawing its own image element. The previous drawing
+ * goes away at once, and the new one's place stays empty until it has
+ * loaded.
  */
 export function MachineRangeViews({
   equipment,
@@ -57,6 +61,7 @@ export function MachineRangeViews({
       </TabBar>
       <figure className={styles.drawing}>
         <Image
+          key={drawing.src}
           className={styles.image}
           src={drawing.src}
           width={drawing.width}
