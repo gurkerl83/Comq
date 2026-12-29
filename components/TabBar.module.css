@@ -15,6 +15,12 @@
   white-space: nowrap;
 }
 
+/* The scrolling bar cuts off what is outside it, so a tab's focus ring is
+   drawn inside the tab. */
+.bar :focus-visible {
+  outline-offset: -4px;
+}
+
 /* The fade at both ends of the bar
 
    A label that is cut off fades out, so it reads as "more this way".

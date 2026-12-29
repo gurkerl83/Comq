@@ -70,9 +70,10 @@
 
 /* A label in a tab bar: no box, a 3px line below it. While data-current is
    true the line and the label take the accent and text colours; the other
-   tabs are muted. */
+   tabs are muted. The same 3px above, always transparent, keep the label in
+   the middle. */
 .tab {
-  border-width: 0 0 3px;
+  border-width: 3px 0;
   border-radius: 0;
   color: var(--color-text-muted);
   background: transparent;
