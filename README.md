@@ -16,7 +16,7 @@ A bilingual website for COMQ's underground mining equipment and services.
 
 ## Foundation
 
-Next.js 16.3 App Router, React 19.3 and strict TypeScript, with Node.js 24 and pnpm 11.1.1. TypeScript checks types and Prettier handles formatting. See [package.json](package.json) for dependencies and scripts.
+Next.js 16.3 App Router, React 19.3 and strict TypeScript, with Node.js 24 and pnpm 12.31.0. TypeScript checks types and Prettier handles formatting. See [package.json](package.json) for dependencies and scripts.
 
 | Area            | Approach                                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ How:
 
 ## Local development
 
-Use Node.js 24 (the exact version is in [.nvmrc](.nvmrc)) and pnpm 11.1.1. From the project root:
+Use Node.js 24 (the exact version is in [.nvmrc](.nvmrc)) and pnpm 12.31.0. From the project root:
 
 ```sh
 pnpm install --frozen-lockfile
