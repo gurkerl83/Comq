@@ -61,3 +61,10 @@
     text-decoration: none;
   }
 }
+
+/* Under the pointer the linked card gets the same frame as the other one. */
+@media (hover: hover) {
+  .pageLink:hover .card {
+    border-color: var(--color-accent);
+  }
+}
